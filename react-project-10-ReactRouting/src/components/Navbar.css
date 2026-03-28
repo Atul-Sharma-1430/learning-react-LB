@@ -1,0 +1,28 @@
+.link-container {
+  padding: 10px 20px;
+  display: flex;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+ul {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  position: fixed;
+}
+
+li a {
+  text-decoration: none;
+  color: black;
+}
+
+.active {
+  color: red;
+  font-weight: bold;
+}
