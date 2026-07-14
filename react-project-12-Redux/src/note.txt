@@ -1,0 +1,33 @@
+/*
+Redux kya hai?
+
+Redux ek state management library hai jo application ke data (state) ko ek hi central store me manage karti hai.
+
+Simple words me:
+- Agar bahut saare components ko same data chahiye ho, to props baar-baar pass karne ki zarurat nahi padti.
+- Sab components Redux Store se directly data le aur update kar sakte hain.
+- Isse code clean, predictable aur maintain karna easy ho jata hai.
+
+Flow:
+Component → Dispatch Action → Reducer → Store Update → UI Re-render
+
+Example:
+Jaise ek shopping app me cart ka data har page par chahiye hota hai.
+Redux us cart data ko ek hi jagah store karta hai aur jis component ko zarurat ho, woh wahi se data access kar leta hai.
+*/
+
+Store → Provider → Slice → Register Reducer → Dispatch Action → Reducer updates State → UI Re-render.
+
+Steps :
+// Step 1: Store banao.
+// configureStore() use karo aur reducer object me sabhi slices ko register karo.
+
+// Step 2: main.jsx me App component ko <Provider store={store}> ke andar wrap karo,
+// taaki poori application Redux store ko access kar sake.
+
+// Step 3: Har feature/case ke liye ek Slice banao.
+// createSlice() ke andar initialState aur reducer functions define karo,
+// jo state ko handle/update karenge.
+
+// Step 4: Har Slice ka reducer export karke Store me register karo,
+// taaki action dispatch hone par Store sahi reducer ko call kar sake.
