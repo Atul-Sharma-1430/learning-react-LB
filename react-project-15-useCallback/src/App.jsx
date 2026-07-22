@@ -1,122 +1,89 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useCallback, useMemo, useState } from "react";
+import ChildComp1 from "./components/ChildComp1";
+import ChildComp2 from "./components/ChildComp2";
+import "./index.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
+
+  // <======================================================================>
+  // handleClick1 is a normal function.
+  // Whenever App re-renders, a new reference of handleClick1 is created.
+  // Even though the function definition is the same, its reference changes on every render.
+  // When this function is passed as a prop to ChildComp1,
+  // React.memo compares the previous and current function references.
+  // Since the references are different, React.memo thinks the prop has changed
+  // and re-renders ChildComp1.
+  const handleClick1 = () => {
+    setCount(count - 1);
+  };
+  // <======================================================================>
+
+  // <======================================================================>
+  // handleClick2 is wrapped inside useCallback.
+  // When App re-renders, useCallback checks its dependency array.
+  // If the dependencies have not changed, it returns the same function reference
+  // instead of creating a new one.
+  //
+  // When this function is passed as a prop to ChildComp2,
+  // React.memo compares the previous and current function references.
+  // Since the reference remains the same, React.memo sees that the prop
+  // has not changed and skips the unnecessary re-render of ChildComp2.
+  //
+  // A new function reference is created only when the dependencies change.
+
+  // useCallback(
+  //   () => {
+  //     first
+  //   },
+  //   [second],
+  // )
+
+  const handleClick2 = useCallback(() => {
+    console.log("Call Back Function");
+
+    // If we write setCount(count - 1) with an empty dependency array ([]),
+    // useCallback stores the initial value of count (stale closure).
+    // So after the first update, it keeps using that old value and
+    // the count won't decrease correctly on subsequent clicks.
+
+    // Using the functional update always gives the latest state value.
+    // Therefore, the count decreases correctly on every click even
+    // though the dependency array is empty.
+    setCount((prev) => prev - 1);
+  }, []);
+  // <======================================================================>
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      {/* Jab bhi count change hoga, App component re-render hoga.
+    By default ChildComp bhi re-render hoga kyunki woh App ka child hai.
 
-      <div className="ticks"></div>
+    Agar ChildComp ko function prop pass kar rahe hain, to har re-render
+    par naya function create hota hai. useCallback us function ko memoize
+    karta hai taaki same dependencies hone par wahi function reuse ho.
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+    React.memo ke saath useCallback unnecessary ChildComp re-renders
+    ko avoid karne me help karta hai. */}
+      <div>Counter: {count}</div>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+      <br />
+      <br />
+      <ChildComp1
+        ButtonName={"Decrement using Comp 1 Btn"}
+        count={count}
+        handleClick1={handleClick1}
+      ></ChildComp1>
+      <br />
+      <br />
+      {/* In this case we have just passed the name so until the name is same the child 2 comp will not re render again n again just render for the first time */}
+      <ChildComp2
+        ButtonName={"Decrement using Comp 2 Btn"}
+        // count={count} cause count baar baar change h0ga and comp2 baar baar rerender hoga isliye isey comment just to test callBack
+        handleClick2={handleClick2}
+      ></ChildComp2>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
