@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import ChildComp1 from "./components/ChildComp1";
 import ChildComp2 from "./components/ChildComp2";
 import "./index.css";
+import App1 from "./App1";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -84,6 +85,12 @@ function App() {
       ></ChildComp2>
     </>
   );
+
+//   return (
+//     <div>
+//       <App1></App1>
+//     </div>
+//   );
 }
 
 export default App;
